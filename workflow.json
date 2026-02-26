@@ -1,0 +1,79 @@
+{
+  "app_name": "DealFlow",
+  "description": "Growth Equity Sourcing Agent - Weekly pipeline for sourcing, analyzing, and ranking growth equity investment targets",
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "Investment Criteria / Weekly Trigger",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "manager_agent",
+      "type": "Agent",
+      "label": "Sourcing Pipeline Manager",
+      "nodeCategory": "agent",
+      "agent_id": "69a079f5f49e0d1a9c6e07dc",
+      "provider": "openai",
+      "model": "gpt-4.1"
+    },
+    {
+      "id": "sourcing_agent",
+      "type": "Agent",
+      "label": "Company Sourcing Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a079dc151d9793b6f2d07d",
+      "provider": "openai",
+      "model": "gpt-4.1"
+    },
+    {
+      "id": "analysis_agent",
+      "type": "Agent",
+      "label": "Company Analysis Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a079dc6e827eaf7ecbcfff",
+      "provider": "perplexity",
+      "model": "sonar-pro"
+    },
+    {
+      "id": "outreach_agent",
+      "type": "Agent",
+      "label": "Outreach Generation Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a079dc3a887d899042b20e",
+      "provider": "openai",
+      "model": "gpt-4.1"
+    },
+    {
+      "id": "email_agent",
+      "type": "Agent",
+      "label": "Email Delivery Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69a07a1a6e827eaf7ecbd002",
+      "provider": "openai",
+      "model": "gpt-4.1"
+    },
+    {
+      "id": "scheduler_node",
+      "type": "Scheduler",
+      "label": "Scheduled: Weekly Monday 7:00 AM ET",
+      "nodeCategory": "text",
+      "schedule_id": "69a07a0a25d4d77f732e6c02"
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Weekly Digest Output",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    { "source": "input_node", "target": "manager_agent" },
+    { "source": "scheduler_node", "target": "manager_agent" },
+    { "source": "manager_agent", "target": "sourcing_agent" },
+    { "source": "manager_agent", "target": "analysis_agent" },
+    { "source": "manager_agent", "target": "outreach_agent" },
+    { "source": "manager_agent", "target": "email_agent" },
+    { "source": "email_agent", "target": "output_node" }
+  ]
+}

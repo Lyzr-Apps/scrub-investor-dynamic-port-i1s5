@@ -1,0 +1,70 @@
+{
+  "app_name": "DealFlow",
+  "description": "Growth Equity Sourcing Agent - Weekly pipeline for sourcing, analyzing, and ranking growth equity investment targets",
+  "agents": {
+    "sourcing_pipeline_manager": {
+      "agent_id": "69a079f5f49e0d1a9c6e07dc",
+      "name": "Sourcing Pipeline Manager",
+      "type": "manager",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "managed_agents": [
+        "69a079dc151d9793b6f2d07d",
+        "69a079dc6e827eaf7ecbcfff",
+        "69a079dc3a887d899042b20e"
+      ]
+    },
+    "company_sourcing_agent": {
+      "agent_id": "69a079dc151d9793b6f2d07d",
+      "name": "Company Sourcing Agent",
+      "type": "sub-agent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "parent": "69a079f5f49e0d1a9c6e07dc"
+    },
+    "company_analysis_agent": {
+      "agent_id": "69a079dc6e827eaf7ecbcfff",
+      "name": "Company Analysis Agent",
+      "type": "sub-agent",
+      "provider": "perplexity",
+      "model": "sonar-pro",
+      "temperature": 0.2,
+      "parent": "69a079f5f49e0d1a9c6e07dc"
+    },
+    "outreach_generation_agent": {
+      "agent_id": "69a079dc3a887d899042b20e",
+      "name": "Outreach Generation Agent",
+      "type": "sub-agent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.6,
+      "parent": "69a079f5f49e0d1a9c6e07dc"
+    },
+    "email_delivery_agent": {
+      "agent_id": "69a07a1a6e827eaf7ecbd002",
+      "name": "Email Delivery Agent",
+      "type": "independent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "tools": ["GMAIL_SEND_EMAIL"]
+    }
+  },
+  "schedules": {
+    "weekly_sourcing_schedule": {
+      "schedule_id": "69a07a0a25d4d77f732e6c02",
+      "agent_id": "69a079f5f49e0d1a9c6e07dc",
+      "cron_expression": "0 7 * * 1",
+      "timezone": "America/New_York",
+      "description": "Every Monday at 7:00 AM ET",
+      "is_active": false,
+      "message": "Run weekly growth equity sourcing pipeline: Source companies matching criteria (education/edtech, workforce/HCM, HR Tech; $4-30M ARR; 30-40%+ growth; minimal funding), analyze each company for competitive landscape, employee growth signals, and recent news, generate one-pagers and personalized outreach notes, rank top 10 by fit score, and prepare the weekly digest for Matt's review."
+    }
+  },
+  "workflow": {
+    "pattern": "manager-subagent + independent",
+    "flow": "Input -> Sourcing Pipeline Manager -> [Company Sourcing Agent -> Company Analysis Agent -> Outreach Generation Agent] -> Output; Email Delivery Agent triggered independently"
+  }
+}

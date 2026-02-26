@@ -1,0 +1,24 @@
+{
+  "agent_name": "Email Delivery Agent",
+  "agent_id": "69a07a1a6e827eaf7ecbd002",
+  "description": "Sends the approved weekly digest email containing the top 10 sourced companies, their one-pagers, and outreach notes to Matt via Gmail.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "status": "string",
+    "recipient_email": "string",
+    "subject": "string",
+    "companies_included": "number",
+    "sent_at": "string",
+    "message": "string"
+  },
+  "example_response": {
+    "status": "sample string",
+    "recipient_email": "sample string",
+    "subject": "sample string",
+    "companies_included": 0,
+    "sent_at": "sample string",
+    "message": "sample string"
+  }
+}

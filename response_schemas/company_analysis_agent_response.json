@@ -1,0 +1,34 @@
+{
+  "agent_name": "Company Analysis Agent",
+  "agent_id": "69a079dc6e827eaf7ecbcfff",
+  "description": "Enriches each sourced company with competitive landscape, employee growth signals, recent news, market momentum, and digital footprint indicators via real-time web research using Perplexity.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "analyzed_companies": [
+      {
+        "company_name": "string",
+        "competitors": ["string"],
+        "employee_growth_trend": "string",
+        "recent_news": ["string"],
+        "market_momentum": "string",
+        "digital_footprint": "string",
+        "red_flags": "string"
+      }
+    ]
+  },
+  "example_response": {
+    "analyzed_companies": [
+      {
+        "company_name": "sample string",
+        "competitors": ["sample string"],
+        "employee_growth_trend": "sample string",
+        "recent_news": ["sample string"],
+        "market_momentum": "sample string",
+        "digital_footprint": "sample string",
+        "red_flags": "sample string"
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "agent_name": "Sourcing Pipeline Manager",
+  "agent_id": "69a079f5f49e0d1a9c6e07dc",
+  "description": "Coordinates the weekly sourcing workflow: routes criteria to sourcing sub-agent, passes results to analysis and outreach sub-agents, aggregates final ranked digest of top 10 companies for Matt's review.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "digest_date": "string",
+    "status": "string",
+    "total_sourced": "number",
+    "total_analyzed": "number",
+    "top_companies": [
+      {
+        "rank": "number",
+        "company_name": "string",
+        "sector": "string",
+        "arr": "string",
+        "growth_rate": "string",
+        "funding_raised": "string",
+        "fit_score": "number",
+        "employee_count": "string",
+        "employee_growth": "string",
+        "headquarters": "string",
+        "founded": "string",
+        "competitors": [
+          "string"
+        ],
+        "recent_news": [
+          "string"
+        ],
+        "one_pager": "string",
+        "outreach_note": "string",
+        "key_risks": "string",
+        "why_it_fits": "string"
+      }
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "digest_date": "sample string",
+    "status": "sample string",
+    "total_sourced": 0,
+    "total_analyzed": 0,
+    "top_companies": [
+      {
+        "rank": 0,
+        "company_name": "sample string",
+        "sector": "sample string",
+        "arr": "sample string",
+        "growth_rate": "sample string",
+        "funding_raised": "sample string",
+        "fit_score": 0,
+        "employee_count": "sample string",
+        "employee_growth": "sample string",
+        "headquarters": "sample string",
+        "founded": "sample string",
+        "competitors": [
+          "sample string"
+        ],
+        "recent_news": [
+          "sample string"
+        ],
+        "one_pager": "sample string",
+        "outreach_note": "sample string",
+        "key_risks": "sample string",
+        "why_it_fits": "sample string"
+      }
+    ],
+    "summary": "sample string"
+  }
+}

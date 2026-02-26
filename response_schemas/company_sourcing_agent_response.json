@@ -1,0 +1,44 @@
+{
+  "agent_name": "Company Sourcing Agent",
+  "agent_id": "69a079dc151d9793b6f2d07d",
+  "description": "Queries data sources to find companies matching Matt's growth equity investment criteria (sector, ARR, funding, geography) and returns a structured candidate list.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "criteria_used": "string",
+    "total_found": "number",
+    "candidates": [
+      {
+        "company_name": "string",
+        "sector": "string",
+        "estimated_arr": "string",
+        "growth_rate": "string",
+        "total_funding": "string",
+        "founded": "string",
+        "headquarters": "string",
+        "employee_count": "string",
+        "description": "string",
+        "key_product": "string"
+      }
+    ]
+  },
+  "example_response": {
+    "criteria_used": "Education/EdTech, Workforce/HCM, HR Tech; ARR $4-30M; Growth 30-40%+; Minimal funding; US/Western EU",
+    "total_found": 18,
+    "candidates": [
+      {
+        "company_name": "sample string",
+        "sector": "sample string",
+        "estimated_arr": "sample string",
+        "growth_rate": "sample string",
+        "total_funding": "sample string",
+        "founded": "sample string",
+        "headquarters": "sample string",
+        "employee_count": "sample string",
+        "description": "sample string",
+        "key_product": "sample string"
+      }
+    ]
+  }
+}

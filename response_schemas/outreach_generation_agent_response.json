@@ -1,0 +1,32 @@
+{
+  "agent_name": "Outreach Generation Agent",
+  "agent_id": "69a079dc3a887d899042b20e",
+  "description": "Generates a one-pager per company (summary, fit score, key insights) and a personalized outreach note based on Matt's outreach style; ranks top 10 companies by priority.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "ranked_companies": [
+      {
+        "rank": "number",
+        "company_name": "string",
+        "fit_score": "number",
+        "one_pager": "string",
+        "outreach_note": "string",
+        "score_breakdown": "string"
+      }
+    ]
+  },
+  "example_response": {
+    "ranked_companies": [
+      {
+        "rank": 1,
+        "company_name": "sample string",
+        "fit_score": 85,
+        "one_pager": "sample string",
+        "outreach_note": "sample string",
+        "score_breakdown": "sample string"
+      }
+    ]
+  }
+}
