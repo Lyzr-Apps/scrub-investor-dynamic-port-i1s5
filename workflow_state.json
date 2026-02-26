@@ -22,7 +22,12 @@
       "provider": "openai",
       "model": "gpt-4.1",
       "temperature": 0.2,
-      "parent": "69a079f5f49e0d1a9c6e07dc"
+      "parent": "69a079f5f49e0d1a9c6e07dc",
+      "knowledge_base": {
+        "rag_id": "69a07f0d00c2d274880eff2e",
+        "rag_name": "affinitydealscrmuy7w",
+        "description": "Affinity CRM deals data - companies Matt has already met with or has in his pipeline"
+      }
     },
     "company_analysis_agent": {
       "agent_id": "69a079dc6e827eaf7ecbcfff",

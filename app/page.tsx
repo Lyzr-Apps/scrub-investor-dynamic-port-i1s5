@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
-import { callAIAgent } from '@/lib/aiAgent'
+import { callAIAgent, uploadFiles } from '@/lib/aiAgent'
 import {
   listSchedules,
   getScheduleLogs,
@@ -39,6 +39,9 @@ import {
   FiEdit3,
   FiStar,
   FiGrid,
+  FiFilter,
+  FiDatabase,
+  FiUpload,
 } from 'react-icons/fi'
 
 // ---------------------------------------------------------------------------
@@ -47,6 +50,7 @@ import {
 const MANAGER_AGENT_ID = '69a079f5f49e0d1a9c6e07dc'
 const EMAIL_AGENT_ID = '69a07a1a6e827eaf7ecbd002'
 const INITIAL_SCHEDULE_ID = '69a07a0a25d4d77f732e6c02'
+const RAG_ID = '69a07f0d00c2d274880eff2e'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -69,6 +73,7 @@ interface Company {
   outreach_note: string
   key_risks: string
   why_it_fits: string
+  crm_status?: string
 }
 
 interface DigestData {
@@ -78,6 +83,8 @@ interface DigestData {
   total_analyzed: number
   top_companies: Company[]
   summary: string
+  crm_excluded_count?: number
+  crm_excluded_names?: string[]
 }
 
 interface EmailResponse {
@@ -137,6 +144,7 @@ const SAMPLE_COMPANIES: Company[] = [
       'Enterprise sales cycle lengthening in current macro. Concentration risk with top 5 customers representing 35% of ARR.',
     why_it_fits:
       'High-growth EdTech with strong unit economics, expanding enterprise TAM, and capital-efficient profile ideal for growth equity.',
+    crm_status: 'new',
   },
   {
     rank: 2,
@@ -163,6 +171,7 @@ const SAMPLE_COMPANIES: Company[] = [
       'Competitive market with well-funded incumbents. International expansion adds operational complexity.',
     why_it_fits:
       'Product-led HR Tech with strong margins, growing mid-market presence, and minimal funding relative to scale.',
+    crm_status: 'new',
   },
   {
     rank: 3,
@@ -189,6 +198,7 @@ const SAMPLE_COMPANIES: Company[] = [
       'Deskless worker segment is price-sensitive. Integration complexity with legacy payroll systems.',
     why_it_fits:
       'Strong market position in underserved deskless workforce segment with proven scale and healthy margins.',
+    crm_status: 'new',
   },
   {
     rank: 4,
@@ -215,6 +225,7 @@ const SAMPLE_COMPANIES: Company[] = [
       'Early stage with concentrated customer base. University partnerships take time to scale.',
     why_it_fits:
       'Exceptional growth rate with minimal capital deployed. Strong product-market fit in expanding employer education benefits market.',
+    crm_status: 'new',
   },
   {
     rank: 5,
@@ -241,6 +252,7 @@ const SAMPLE_COMPANIES: Company[] = [
       'Regulatory changes could commoditize features. Limited international compliance coverage currently.',
     why_it_fits:
       'High-retention compliance SaaS with regulatory tailwinds and strong gross margins.',
+    crm_status: 'new',
   },
 ]
 
@@ -252,6 +264,8 @@ const SAMPLE_DIGEST: DigestData = {
   top_companies: SAMPLE_COMPANIES,
   summary:
     '## Weekly Sourcing Summary\n\nThis week\'s pipeline sourced **47 companies** across EdTech, HR Tech, and Workforce/HCM sectors. After applying financial and fit criteria, **22 companies** were analyzed in depth, yielding a **top 5 ranked list**.\n\n**Key Themes:**\n- EdTech continues to show strongest growth rates (avg 48%)\n- HR Tech companies demonstrate superior capital efficiency\n- Workforce/HCM segment has most mature businesses by ARR\n\n**Recommendation:** Prioritize outreach to Learnly and TalentForge this week based on fit score and timing.',
+  crm_excluded_count: 8,
+  crm_excluded_names: ['Acme Learning', 'TalentWorks Inc', 'SkillStack', 'PeopleOps Pro', 'EduVerse', 'HRPath', 'WorkforceAI', 'CompliTech'],
 }
 
 // ---------------------------------------------------------------------------
@@ -478,6 +492,11 @@ function CompanyCard({
           </div>
           <div className="flex items-center gap-2 ml-3 flex-shrink-0">
             <FitScoreBadge score={company?.fit_score ?? 0} />
+            {company?.crm_status === 'new' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <FiCheckCircle className="w-3 h-3" /> Net New
+              </span>
+            )}
             {expanded ? <FiChevronUp className="w-4 h-4 text-muted-foreground" /> : <FiChevronDown className="w-4 h-4 text-muted-foreground" />}
           </div>
         </div>
@@ -720,6 +739,10 @@ export default function Page() {
   const [triggerLoading, setTriggerLoading] = useState(false)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
+  // CRM data management
+  const [crmDragOver, setCrmDragOver] = useState(false)
+  const [crmUploadStatus, setCrmUploadStatus] = useState<{type: 'loading' | 'success' | 'error', message: string} | null>(null)
+
   // Derived schedule
   const currentSchedule = useMemo(() => {
     return schedules.find((s) => s.id === scheduleId) ?? null
@@ -797,6 +820,8 @@ Max Funding: $${criteria.fundingCap}M
 Geography: ${criteria.geographies.join(', ')}
 Company Type Preference: ${criteria.companyType <= 33 ? 'Tech-focused' : criteria.companyType >= 67 ? 'Services-focused' : 'Balanced'}
 Outreach Tone: ${criteria.outreachTone}
+
+IMPORTANT: Cross-reference all sourced companies against the Affinity CRM knowledge base. Exclude any company that Matt has already met with or has in his pipeline. Report how many companies were filtered out and list their names in crm_excluded_names.
 
 Source companies, analyze them, generate one-pagers and outreach notes, and return the top 10 ranked by fit score.`
 
@@ -975,6 +1000,39 @@ Recipient email: ${scheduleRecipient}`
     setTimeout(() => setCriteriaSaved(false), 3000)
   }, [criteria])
 
+  // CRM file upload handlers
+  const handleCrmFileUpload = useCallback(async (file: File) => {
+    setCrmUploadStatus({ type: 'loading', message: 'Uploading Affinity data...' })
+    try {
+      const uploadResult = await uploadFiles(file)
+      if (uploadResult.success && uploadResult.asset_ids.length > 0) {
+        setCrmUploadStatus({ type: 'success', message: `Successfully uploaded ${file.name}. CRM filter will be updated on next pipeline run.` })
+      } else {
+        setCrmUploadStatus({ type: 'error', message: uploadResult.error || 'Upload failed' })
+      }
+    } catch (err) {
+      setCrmUploadStatus({ type: 'error', message: err instanceof Error ? err.message : 'Upload error' })
+    }
+  }, [])
+
+  const handleCrmFileDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    setCrmDragOver(false)
+    const file = e.dataTransfer.files[0]
+    if (file && (file.name.endsWith('.xlsx') || file.name.endsWith('.csv') || file.name.endsWith('.xls'))) {
+      handleCrmFileUpload(file)
+    } else {
+      setCrmUploadStatus({ type: 'error', message: 'Please upload an .xlsx, .csv, or .xls file' })
+    }
+  }, [handleCrmFileUpload])
+
+  const handleCrmFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      handleCrmFileUpload(file)
+    }
+  }, [handleCrmFileUpload])
+
   // Toggle sector
   const toggleSector = (sector: string) => {
     setCriteria((prev) => ({
@@ -1090,7 +1148,7 @@ Recipient email: ${scheduleRecipient}`
                   </h2>
                   <p className="text-sm text-muted-foreground mt-1" style={{ lineHeight: '1.65' }}>
                     {displayData
-                      ? `${displayData?.total_sourced ?? 0} sourced / ${displayData?.total_analyzed ?? 0} analyzed / ${displayCompanies.length} ranked`
+                      ? `${displayData?.total_sourced ?? 0} sourced / ${displayData?.total_analyzed ?? 0} analyzed / ${displayCompanies.length} ranked${(displayData?.crm_excluded_count ?? 0) > 0 ? ` / ${displayData.crm_excluded_count} CRM filtered` : ''}`
                       : 'Run the pipeline to generate this week\'s deal flow'}
                   </p>
                 </div>
@@ -1125,6 +1183,30 @@ Recipient email: ${scheduleRecipient}`
               <div className="mb-6">
                 <StatusBanner status={displayData?.status ?? (pipelineLoading ? 'Processing' : '')} />
               </div>
+
+              {/* CRM Deduplication Stats */}
+              {(displayData?.crm_excluded_count ?? 0) > 0 && (
+                <div className="mb-6 bg-card border border-border/30 rounded-lg p-5 shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-sm font-serif flex items-center gap-1.5">
+                      <FiFilter className="w-4 h-4 text-primary" /> Affinity CRM Filter
+                    </h3>
+                    <span className="text-xs text-muted-foreground">
+                      {displayData?.crm_excluded_count} companies excluded
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3" style={{ lineHeight: '1.65' }}>
+                    The following companies were filtered out because they already exist in your Affinity CRM:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {Array.isArray(displayData?.crm_excluded_names) && displayData.crm_excluded_names.map((name, idx) => (
+                      <span key={idx} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        <FiXCircle className="w-3 h-3" /> {name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Error */}
               {pipelineError && (
@@ -1515,6 +1597,55 @@ Recipient email: ${scheduleRecipient}`
 
                 {/* Right column: Schedule Management */}
                 <div className="space-y-5">
+                  {/* Affinity CRM Data */}
+                  <div className="bg-card border border-border/30 rounded-lg p-5 shadow-sm">
+                    <h3 className="font-semibold text-sm font-serif mb-3 flex items-center gap-1.5">
+                      <FiDatabase className="w-4 h-4 text-primary" /> Affinity CRM Data
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-3" style={{ lineHeight: '1.65' }}>
+                      Your Affinity deals export is used to exclude companies you have already met with from the sourcing pipeline. Upload an updated export to keep the filter current.
+                    </p>
+                    <div className="bg-background border border-border/20 rounded-lg p-4 mb-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <FiCheckCircle className="w-4 h-4 text-green-600" />
+                        <span className="text-sm font-medium">Knowledge Base Connected</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        RAG ID: {RAG_ID.slice(0, 8)}...{RAG_ID.slice(-4)}
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      <div
+                        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${crmDragOver ? 'border-primary bg-primary/5' : 'border-border/40 hover:border-primary/50'}`}
+                        onDragOver={(e) => { e.preventDefault(); setCrmDragOver(true) }}
+                        onDragLeave={() => setCrmDragOver(false)}
+                        onDrop={handleCrmFileDrop}
+                      >
+                        <FiUpload className="w-8 h-8 mx-auto text-muted-foreground/50 mb-2" />
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Drag and drop your updated Affinity export (.xlsx, .csv)
+                        </p>
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary text-secondary-foreground rounded-lg text-xs font-medium cursor-pointer hover:bg-muted transition-colors">
+                          <FiUpload className="w-3 h-3" /> Browse Files
+                          <input
+                            type="file"
+                            accept=".xlsx,.csv,.xls"
+                            className="hidden"
+                            onChange={handleCrmFileSelect}
+                          />
+                        </label>
+                      </div>
+                      {crmUploadStatus && (
+                        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs ${crmUploadStatus.type === 'success' ? 'bg-green-50 border border-green-200 text-green-800' : crmUploadStatus.type === 'error' ? 'bg-red-50 border border-red-200 text-red-800' : 'bg-blue-50 border border-blue-200 text-blue-800'}`}>
+                          {crmUploadStatus.type === 'loading' && <FiRefreshCw className="w-3 h-3 animate-spin" />}
+                          {crmUploadStatus.type === 'success' && <FiCheckCircle className="w-3 h-3" />}
+                          {crmUploadStatus.type === 'error' && <FiXCircle className="w-3 h-3" />}
+                          {crmUploadStatus.message}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   {/* Schedule Status Card */}
                   <div className="bg-card border border-border/30 rounded-lg p-5 shadow-sm">
                     <h3 className="font-semibold text-sm font-serif mb-4 flex items-center gap-1.5">

@@ -1,13 +1,15 @@
 {
   "agent_name": "Company Sourcing Agent",
   "agent_id": "69a079dc151d9793b6f2d07d",
-  "description": "Queries data sources to find companies matching Matt's growth equity investment criteria (sector, ARR, funding, geography) and returns a structured candidate list.",
+  "description": "Queries data sources to find companies matching Matt's growth equity investment criteria, cross-references against Affinity CRM deals to exclude previously contacted companies, and returns a structured candidate list of net-new opportunities only.",
   "agent_type": "json",
   "accessor": "result",
   "auto_generated": true,
   "response_schema": {
     "criteria_used": "string",
     "total_found": "number",
+    "crm_excluded_count": "number",
+    "crm_excluded_names": ["string"],
     "candidates": [
       {
         "company_name": "string",
@@ -19,13 +21,16 @@
         "headquarters": "string",
         "employee_count": "string",
         "description": "string",
-        "key_product": "string"
+        "key_product": "string",
+        "crm_status": "string"
       }
     ]
   },
   "example_response": {
     "criteria_used": "Education/EdTech, Workforce/HCM, HR Tech; ARR $4-30M; Growth 30-40%+; Minimal funding; US/Western EU",
     "total_found": 18,
+    "crm_excluded_count": 5,
+    "crm_excluded_names": ["Known Company A", "Known Company B"],
     "candidates": [
       {
         "company_name": "sample string",
@@ -37,7 +42,8 @@
         "headquarters": "sample string",
         "employee_count": "sample string",
         "description": "sample string",
-        "key_product": "sample string"
+        "key_product": "sample string",
+        "crm_status": "new"
       }
     ]
   }
