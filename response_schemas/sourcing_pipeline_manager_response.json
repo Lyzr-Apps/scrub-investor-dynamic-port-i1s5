@@ -16,6 +16,7 @@
       {
         "rank": "number",
         "company_name": "string",
+        "website_url": "string",
         "sector": "string",
         "arr": "string",
         "growth_rate": "string",
@@ -47,6 +48,7 @@
       {
         "rank": 1,
         "company_name": "sample string",
+        "website_url": "https://www.example.com",
         "sector": "EdTech",
         "arr": "$18M",
         "growth_rate": "42%",

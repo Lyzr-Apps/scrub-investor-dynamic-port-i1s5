@@ -13,6 +13,7 @@
     "candidates": [
       {
         "company_name": "string",
+        "website_url": "string",
         "sector": "string",
         "estimated_arr": "string",
         "growth_rate": "string",
